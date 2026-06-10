@@ -1,13 +1,13 @@
-addon: "Example Addon"
+addon: "Prospecting"
 
 item:
-  example_item:
-    name: "Example Item"
+  prospecting_pan:
+    name: "<gold>Pan"
     lore: |-
-      <arrow> <insn>Right click a block</insn> to summon lightning
+      <green>Start prospecting!
 
-  example_block:
-    name: "Example Block"
-    lore: |-
-      <arrow> A block that spawns campfire smoke particles
-      <arrow> <insn>Left or right click</insn> to spawn campfire smoke
+message:
+  biome_not_found: "<dark_red>Cannot find biome %biome%"
+  got: "<green>You got %item%!"
+  got_nothing: "<red>You got nothing!"
+  no_rewards: "<red>There are no rewards given in the biome."

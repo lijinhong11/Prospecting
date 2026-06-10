@@ -1,18 +1,11 @@
 import net.minecrell.pluginyml.bukkit.BukkitPluginDescription
 
-// Specify what gradle plugins to use
 plugins {
-    java
-    // IntelliJ plugin
     idea
-    // used to package needed dependencies into the jar
-    id("com.gradleup.shadow") version "9.2.2"
-    // used to generate plugin.yml
+    kotlin("jvm") version "2.3.10"
     id("net.minecrell.plugin-yml.bukkit") version "0.6.0"
-    // used to run a test server locally
-    id("xyz.jpenilla.run-paper") version "2.3.0"
-    // lombok (provides useful annotations)
-    id("io.freefair.lombok") version "8.13.1"
+    id("xyz.jpenilla.run-paper") version "3.0.2"
+    id("io.freefair.lombok") version "9.5.0"
 }
 
 // Specify the 'group' (eg: io.github.pylonmc.exampleaddon)
@@ -36,7 +29,7 @@ val pylonVersion = project.properties["pylon.version"] as String
 
 // Download dependencies
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:1.21.8-R0.1-SNAPSHOT")
+    compileOnly("io.papermc.paper:paper-api:[26.1.2.build,)")
     compileOnly("io.github.pylonmc:rebar:$rebarVersion")
     compileOnly("io.github.pylonmc:pylon:$pylonVersion")
 }
@@ -51,12 +44,7 @@ idea {
 
 java {
     // Use Java 21
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
-}
-
-// Configuration for the output JAR
-tasks.shadowJar {
-    archiveClassifier = ""
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
 }
 
 // Generate the plugin.yml file using the bukkit gradle plugin
@@ -64,7 +52,7 @@ bukkit {
     name = project.name
     main = project.properties["main-class"] as String
     version = project.version.toString()
-    apiVersion = "1.21"
+    apiVersion = "26.1"
     depend = listOf("Rebar", "Pylon")
     load = BukkitPluginDescription.PluginLoadOrder.STARTUP
 }
@@ -88,6 +76,6 @@ tasks.runServer {
         github("pylonmc", "pylon", pylonVersion, "pylon-$pylonVersion.jar")
     }
 
-    maxHeapSize = "2G"
-    minecraftVersion("1.21.11")
+    maxHeapSize = "4G"
+    minecraftVersion("26.1.2")
 }

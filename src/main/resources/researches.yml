@@ -1,6 +1,5 @@
-example_research:
-  item: exampleaddon:example_item
+prospecting_the_skill_of_prospecting:
+  item: minecraft:bowl
   cost: 2
   unlocks:
-  - pylon:example_item
-  - pylon:example_block
+    - prospecting:prospecting_pan

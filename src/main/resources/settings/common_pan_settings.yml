@@ -1,0 +1,7 @@
+# Applies to all pans
+
+rewards:
+  - item:
+      minecraft:diamond: 3
+    chances:
+      minecraft:beach: 0.75
