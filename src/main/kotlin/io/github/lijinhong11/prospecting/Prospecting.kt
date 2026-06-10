@@ -1,8 +1,7 @@
 package io.github.lijinhong11.prospecting
 
 import io.github.lijinhong11.prospecting.items.ProspectingItems
-import io.github.lijinhong11.prospecting.items.tools.ProspectingPan
-import io.github.lijinhong11.prospecting.listener.EntityListener
+import io.github.lijinhong11.prospecting.items.tools.pans.ProspectingPan
 import io.github.pylonmc.rebar.addon.RebarAddon
 import org.bukkit.Material
 import org.bukkit.plugin.java.JavaPlugin

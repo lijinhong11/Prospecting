@@ -6,10 +6,10 @@ import org.bukkit.NamespacedKey
 class ProspectingKeys {
     companion object {
         @JvmStatic
-        val PROSPECTING_WOODEN_PAN = key("wooden_pan")
+        val WOODEN_PAN = key("wooden_pan")
 
         @JvmStatic
-        val PROSPECTING_STONE_PAN = key("stone_pan")
+        val STONE_PAN = key("stone_pan")
 
 
         @JvmStatic

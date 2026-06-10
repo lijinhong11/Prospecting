@@ -1,4 +1,4 @@
-package io.github.lijinhong11.prospecting.items.tools
+package io.github.lijinhong11.prospecting.items.tools.pans
 
 import io.github.lijinhong11.prospecting.utils.ProspectObject
 import io.github.lijinhong11.prospecting.utils.ProspectObjectConfigAdapter
@@ -18,7 +18,9 @@ import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.inventory.EquipmentSlot
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
-import java.util.*
+import java.util.ArrayList
+import java.util.HashMap
+import java.util.UUID
 
 abstract class ProspectingPan: RebarItem, InteractRebarItemHandler {
     abstract val maxSand : Int
