@@ -7,11 +7,12 @@ import java.util.concurrent.ThreadLocalRandom
 
 class ProspectObject(
     val reward: ItemStack,
-    val biomeChancePairs: Set<Pair<Biome, Double>>
+    val biomeChancePairs: Set<Pair<Biome, Double>>,
+    val amounts: Map<Biome, Pair<Int, Int>>
 ) {
     companion object {
         @JvmStatic
-        val EMPTY = ProspectObject(ItemStack.empty(), setOf())
+        val EMPTY = ProspectObject(ItemStack.empty(), setOf(), mapOf())
     }
 
     fun matchChance(biome: @NotNull Biome): Boolean {
@@ -29,10 +30,16 @@ class ProspectObject(
             return false
         }
 
-        return ThreadLocalRandom.current().nextDouble(0.0, chance) < chance
+        return ThreadLocalRandom.current().nextDouble() < chance
     }
 
     fun supportBiome(biome: @NotNull Biome): Boolean {
         return biomeChancePairs.find { it.first == biome } != null
+    }
+
+    fun randAmounts(biome: @NotNull Biome): Int {
+        val range = amounts[biome] ?: return 0
+        if (range.first >= range.second) return range.first
+        return ThreadLocalRandom.current().nextInt(range.first, range.second + 1)
     }
 }

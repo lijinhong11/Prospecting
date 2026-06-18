@@ -1,7 +1,14 @@
 # Applies to all pans
 
 rewards:
-  - item:
-      minecraft:diamond: 3
+  - item: minecraft:coal
     chances:
-      minecraft:beach: 0.75
+      minecraft:beach: 0.4
+    amounts:
+      minecraft:plains: 1
+      minecraft:beach: "1~2"
+  - item: minecraft:iron_nugget
+    chances:
+      minecraft:beach: 0.3
+    amounts:
+      minecraft:beach: 1

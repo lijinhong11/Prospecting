@@ -23,86 +23,103 @@ class ProspectObjectConfigAdapter private constructor () : ConfigAdapter<Prospec
         val INSTANCE = ProspectObjectConfigAdapter()
     }
 
-    private fun parseItemFromConfigSection(itemSection: ConfigSection): ItemStack {
-        val materialKeyStr = itemSection.keys.firstOrNull() ?: return ItemStack.empty()
-        val amount = itemSection.get(materialKeyStr, ConfigAdapter.DOUBLE, 1.0).toInt()
-        val materialKey = NamespacedKey.fromString(materialKeyStr) ?: return ItemStack.empty()
+    private fun parseAmountRange(str: String): Pair<Int, Int> {
+        val parts = str.split("~")
+        if (parts.size == 2) {
+            val min = parts[0].toIntOrNull() ?: 1
+            val max = parts[1].toIntOrNull() ?: min
+            return Pair(min, max.coerceAtLeast(min))
+        }
+        val v = str.toIntOrNull() ?: 1
+        return Pair(v, v)
+    }
+
+    private fun parseAmountRaw(value: Any?): Pair<Int, Int> {
+        when (value) {
+            is Number -> {
+                val v = value.toInt()
+                return Pair(v, v)
+            }
+            is String -> return parseAmountRange(value)
+            else -> return Pair(1, 1)
+        }
+    }
+
+    private fun resolveItem(rawItem: Any?): ItemStack {
+        if (rawItem is ItemStack) return rawItem
+        val str = rawItem.toString()
+        val materialKey = NamespacedKey.fromString(str) ?: return ItemStack.empty()
         val material = Registry.MATERIAL.get(materialKey)
-        return if (material != null) ItemStack(material, amount) else ItemStack.empty()
+        return if (material != null) ItemStack(material) else ItemStack.empty()
+    }
+
+    private fun resolveBiome(biomeStr: Any?): Biome? {
+        val key = NamespacedKey.fromString(biomeStr.toString()) ?: return null
+        return biomeRegistry.get(key)
     }
 
     @Suppress("UNCHECKED_CAST")
     override fun convert(value: Any): ProspectObject {
-        val set: MutableSet<Pair<Biome, Double>> = HashSet()
-        if (value is ConfigSection) {
-            val itemSection = value.getSection("item")
-            val reward = if (itemSection != null) {
-                parseItemFromConfigSection(itemSection)
-            } else {
-                value.get("item", ConfigAdapter.ITEM_STACK, ItemStack.empty())
-            }
+        val chances = HashSet<Pair<Biome, Double>>()
+        val amounts = mutableMapOf<Biome, Pair<Int, Int>>()
 
-            val section = value.getSection("chances")!!
-            for (biome in section.keys) {
-                val biomeKey = NamespacedKey.fromString(biome) ?: continue
-                val theBiome = biomeRegistry.get(biomeKey)
+        if (value is ConfigSection) {
+            val reward = value.get("item", ConfigAdapter.ITEM_STACK, ItemStack.empty())
+
+            val chancesSection = value.getSection("chances")!!
+            for (biome in chancesSection.keys) {
+                val theBiome = resolveBiome(biome)
                 if (theBiome == null) {
                     Prospecting.INSTANCE.componentLogger.error(
                         Component.translatable("prospecting.message.biome_not_found", RebarArgument.of("biome", biome))
                     )
                     continue
                 }
-
-                val chance = section.get(biome, ConfigAdapter.DOUBLE, 0.0)
-                set.add(Pair(theBiome, chance))
+                val chance = chancesSection.get(biome, ConfigAdapter.DOUBLE, 0.0)
+                chances.add(Pair(theBiome, chance))
             }
 
-            return ProspectObject(reward, set)
+            val amountsSection = value.getSection("amounts")
+            if (amountsSection != null) {
+                for (biome in amountsSection.keys) {
+                    val theBiome = resolveBiome(biome) ?: continue
+                    val strVal = amountsSection.get(biome, ConfigAdapter.STRING, "1")
+                    amounts[theBiome] = parseAmountRange(strVal)
+                }
+            }
+
+            return ProspectObject(reward, chances, amounts)
         }
 
         if (value is Map<*, *>) {
             val map = ConfigAdapter.MAP.STRING_TO_ANY.convert(value)
-            val rawItem = map["item"]
-            val reward = if (rawItem is Map<*, *>) {
-                val entry = rawItem.entries.firstOrNull()
-                if (entry != null) {
-                    val materialKey = NamespacedKey.fromString(entry.key.toString())
-                    val amount = (entry.value as? Number)?.toInt() ?: 1
-                    val material = if (materialKey != null) Registry.MATERIAL.get(materialKey) else null
-                    if (material != null) ItemStack(material, amount) else ItemStack.empty()
-                } else {
-                    ItemStack.empty()
-                }
-            } else {
-                if (rawItem is ItemStack) rawItem else ItemStack.empty()
-            }
 
-            val section: Map<*, Double> = map["chances"]!! as Map<*, Double>
-            for (biome in section.keys) {
-                var theBiome: Biome?
-                if (biome is String) {
-                    val biomeKey = NamespacedKey.fromString(biome) ?: continue
-                    theBiome = biomeRegistry.get(biomeKey)
+            val reward = resolveItem(map["item"])
+
+            val chancesRaw = map["chances"] ?: mapOf<String, Double>()
+            if (chancesRaw is Map<*, *>) {
+                for ((biome, chanceVal) in chancesRaw) {
+                    val theBiome = resolveBiome(biome)
                     if (theBiome == null) {
                         Prospecting.INSTANCE.componentLogger.error(
-                            Component.translatable(
-                                "prospecting.message.biome_not_found",
-                                RebarArgument.of("biome", biome)
-                            )
+                            Component.translatable("prospecting.message.biome_not_found", RebarArgument.of("biome", biome.toString()))
                         )
                         continue
                     }
-                } else if (biome is Biome) {
-                    theBiome = biome
-                } else {
-                    theBiome = null
+                    val chance = (chanceVal as? Number)?.toDouble() ?: 0.0
+                    chances.add(Pair(theBiome, chance))
                 }
-
-                val chance = section[biome]!!
-                set.add(Pair(theBiome as Biome, chance))
             }
 
-            return ProspectObject(reward, set)
+            val amountsRaw = map["amounts"]
+            if (amountsRaw is Map<*, *>) {
+                for ((biome, amountVal) in amountsRaw) {
+                    val theBiome = resolveBiome(biome) ?: continue
+                    amounts[theBiome] = parseAmountRaw(amountVal)
+                }
+            }
+
+            return ProspectObject(reward, chances, amounts)
         }
 
         return ProspectObject.EMPTY

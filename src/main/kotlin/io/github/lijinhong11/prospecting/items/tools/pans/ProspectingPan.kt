@@ -95,7 +95,14 @@ abstract class ProspectingPan: RebarItem, InteractRebarItemHandler {
                 return
             }
 
+            val amount = reward.randAmounts(biome)
+            val itemReward = reward.reward.asQuantity(amount)
 
+            if (player.inventory.firstEmpty() == -1) {
+                player.world.dropItemNaturally(player.location, itemReward)
+            } else {
+                player.inventory.addItem(itemReward)
+            }
         }
 
         event.isCancelled = true
